@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FXZAR Sniper Engine v5.5</title>
+<style>
+:root{--bg:#0a0e14;--card:#111820;--border:#1a2332;--gold:#d4a017;--green:#22c55e;--red:#ef4444;--blue:#3b82f6;--purple:#8b5cf6;--text:#e0e0e0;--muted:#6b7280;--font:'Segoe UI',system-ui,-apple-system,sans-serif;--mono:'Cascadia Code','Fira Code','Consolas',monospace}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;line-height:1.6}
+.container{max-width:900px;margin:0 auto;padding:16px}
+.header{text-align:center;padding:30px 0 20px;border-bottom:1px solid var(--border);margin-bottom:24px}
+.header h1{font-size:28px;font-weight:800;background:linear-gradient(135deg,var(--gold),#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px}
+.header .sub{color:var(--muted);font-size:13px;letter-spacing:1px}
+.header .version{display:inline-block;padding:3px 10px;background:var(--gold);color:#000;border-radius:4px;font-size:11px;font-weight:700;margin-top:8px}
+.status-bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:24px}
+.status-pill{padding:5px 14px;border-radius:20px;font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--card)}
+.status-pill.live{border-color:var(--green);color:var(--green)}
+.status-pill.demo{border-color:var(--gold);color:var(--gold)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;transition:border-color .2s}
+.card:hover{border-color:var(--gold)}
+.card h3{font-size:14px;color:var(--gold);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.card p,.card li{font-size:12px;color:var(--muted);line-height:1.7}
+.card ul{padding-left:16px}
+.card li{margin-bottom:2px}
+.card .val{font-size:20px;font-weight:800;font-family:var(--mono);color:var(--text)}
+.full{grid-column:1/-1}
+.mode-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:20px}
+@media(max-width:600px){.mode-grid{grid-template-columns:1fr}}
+.mode-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center;transition:all .3s}
+.mode-card:hover{transform:translateY(-2px);box-shadow:0 4px 20px rgba(0,0,0,.3)}
+.mode-card .icon{font-size:32px;margin-bottom:6px}
+.mode-card .name{font-size:16px;font-weight:700;margin-bottom:4px}
+.mode-card .desc{font-size:11px;color:var(--muted);margin-bottom:8px}
+.mode-card .specs{text-align:left;font-size:11px;color:var(--muted)}
+.mode-card .specs span{color:var(--text);font-weight:600}
+.mode-card.sniper{border-color:#d4a01733}.mode-card.sniper .name{color:var(--gold)}
+.mode-card.balanced{border-color:#3b82f633}.mode-card.balanced .name{color:var(--blue)}
+.mode-card.aggressive{border-color:#ef444433}.mode-card.aggressive .name{color:var(--red)}
+.pipeline{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:20px}
+.pipeline h3{color:var(--gold);font-size:15px;margin-bottom:14px}
+.step{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;position:relative;padding-left:4px}
+.step:not(:last-child)::after{content:'';position:absolute;left:15px;top:28px;bottom:-12px;width:2px;background:var(--border)}
+.step .num{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;z-index:1}
+.step .info h4{font-size:13px;color:var(--text);margin-bottom:2px}
+.step .info p{font-size:11px;color:var(--muted)}
+.s1 .num{background:#3b82f620;color:var(--blue)}.s2 .num{background:#8b5cf620;color:var(--purple)}
+.s3 .num{background:#22c55e20;color:var(--green)}.s4 .num{background:#f59e0b20;color:#f59e0b}
+.s5 .num{background:#ef444420;color:var(--red)}.s6 .num{background:#06b6d420;color:#06b6d4}
+.s7 .num{background:#ec489920;color:#ec4899}.s8 .num{background:#d4a01720;color:var(--gold)}
+.tg-btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;background:linear-gradient(135deg,#0088cc,#005fa3);color:#fff;text-decoration:none;border-radius:10px;font-weight:700;font-size:14px;margin:10px 0;transition:transform .2s}
+.tg-btn:hover{transform:scale(1.03)}
+.footer{text-align:center;padding:20px 0;color:var(--muted);font-size:11px;border-top:1px solid var(--border);margin-top:24px}
+.score-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:8px}
+.score-table th{text-align:left;color:var(--gold);padding:4px 8px;border-bottom:1px solid var(--border);font-weight:600}
+.score-table td{padding:4px 8px;color:var(--muted);border-bottom:1px solid #1a233222}
+.score-table td:last-child{color:var(--text);font-weight:600;font-family:var(--mono);text-align:right}
+.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:600;margin:1px 2px}
+.tag.green{background:#22c55e15;color:var(--green)}.tag.red{background:#ef444415;color:var(--red)}
+.tag.gold{background:#d4a01715;color:var(--gold)}.tag.blue{background:#3b82f615;color:var(--blue)}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+<h1>⚡ FXZAR Sniper Engine</h1>
+<p class="sub">ICT SMART MONEY · MULTI-MODE · XAUUSD · GBPJPY</p>
+<span class="version">v5.5</span>
+</div>
+
+<div class="status-bar">
+<span class="status-pill">🎯 8-Module Pipeline</span>
+<span class="status-pill">📊 Hurst Regime Detection</span>
+<span class="status-pill">🛡️ Drawdown Guard</span>
+<span class="status-pill">⚡ 3 Trading Modes</span>
+</div>
+
+<!-- Telegram CTA -->
+<div style="text-align:center;margin-bottom:24px">
+<p style="color:var(--muted);font-size:13px;margin-bottom:8px">All signals are delivered via Telegram bot</p>
+<a href="https://t.me/YOUR_BOT_USERNAME" class="tg-btn">🤖 Open Telegram Bot</a>
+<p style="color:var(--muted);font-size:11px;margin-top:4px">Replace link with your bot's URL</p>
+</div>
+
+<!-- Trading Modes -->
+<h2 style="color:var(--gold);font-size:16px;margin-bottom:12px">⚙️ Trading Modes</h2>
+<div class="mode-grid">
+<div class="mode-card sniper">
+<div class="icon">🎯</div>
+<div class="name">SNIPER</div>
+<div class="desc">Perfect setups only. Maximum confirmation.</div>
+<div class="specs">
+<span>Min Score:</span> 75/70<br>
+<span>Require:</span> Sweep + MSS + Displacement<br>
+<span>MSS:</span> Strict (1-3 candle)<br>
+<span>Disp:</span> ≥1.8x ATR<br>
+<span>Killzone:</span> Required<br>
+<span>Cooldown:</span> 120min<br>
+<span class="tag green">LOW RISK</span>
+</div>
+</div>
+<div class="mode-card balanced">
+<div class="icon">⚖️</div>
+<div class="name">BALANCED</div>
+<div class="desc">Stable approach. MSS or Displacement.</div>
+<div class="specs">
+<span>Min Score:</span> 65/62<br>
+<span>Require:</span> Sweep + (MSS OR Disp)<br>
+<span>MSS:</span> Default<br>
+<span>Disp:</span> ≥1.4x ATR<br>
+<span>Killzone:</span> Preferred<br>
+<span>Cooldown:</span> 90min<br>
+<span class="tag blue">MODERATE RISK</span>
+</div>
+</div>
+<div class="mode-card aggressive">
+<div class="icon">⚡</div>
+<div class="name">AGGRESSIVE</div>
+<div class="desc">Fast entry. Sweep or rejection.</div>
+<div class="specs">
+<span>Min Score:</span> 55/52<br>
+<span>Require:</span> Sweep OR rejection<br>
+<span>MSS:</span> Optional<br>
+<span>Disp:</span> ≥1.2x ATR<br>
+<span>Killzone:</span> No restriction<br>
+<span>Cooldown:</span> 45min<br>
+<span class="tag red">HIGH RISK ⚠️</span>
+</div>
+</div>
+</div>
+
+<!-- Pipeline -->
+<div class="pipeline">
+<h3>🔬 8-Module Analysis Pipeline</h3>
+<div class="step s1"><div class="num">1</div><div class="info"><h4>Market Context</h4><p>H1 trend direction + dealing range (premium/discount/equilibrium)</p></div></div>
+<div class="step s2"><div class="num">2</div><div class="info"><h4>Hurst Regime Detection</h4><p>Rolling Hurst exponent — trending (H>0.55) vs mean-reverting (H<0.45). Proven Sharpe +27-57%</p></div></div>
+<div class="step s3"><div class="num">3</div><div class="info"><h4>Liquidity Detection</h4><p>External (major swing H/L) + Internal (equal highs/lows). External preferred.</p></div></div>
+<div class="step s4"><div class="num">4</div><div class="info"><h4>Liquidity Sweep</h4><p>Price breaks liquidity pool then rejects — wick above/below level, close back inside.</p></div></div>
+<div class="step s5"><div class="num">5</div><div class="info"><h4>Market Structure Shift (MSS)</h4><p>Break of previous HL (sell) or LH (buy) after sweep. Requires follow-through candle.</p></div></div>
+<div class="step s6"><div class="num">6</div><div class="info"><h4>Displacement</h4><p>Strong momentum candle (≥1.5-1.8x ATR) + FVG quality check (reject if too small or filled).</p></div></div>
+<div class="step s7"><div class="num">7</div><div class="info"><h4>Entry Validation</h4><p>50% FVG (optimal) / 33% FVG (aggressive). Zone filter + ADX filter.</p></div></div>
+<div class="step s8"><div class="num">8</div><div class="info"><h4>Confidence Scoring</h4><p>Weighted score with bonuses and penalties. Must meet min threshold per mode.</p></div></div>
+</div>
+
+<!-- Scoring -->
+<div class="card full" style="margin-bottom:20px">
+<h3>📊 Scoring System</h3>
+<table class="score-table">
+<tr><th>Component</th><th>Points</th></tr>
+<tr><td>Liquidity Sweep (wick ratio >1.5x)</td><td>+25</td></tr>
+<tr><td>Market Structure Shift (confirmed)</td><td>+30</td></tr>
+<tr><td>Displacement + STRONG FVG</td><td>+25</td></tr>
+<tr><td>HTF Trend Alignment</td><td>+10</td></tr>
+<tr><td>ADX >35 (strong trend)</td><td>+10</td></tr>
+<tr><td>London-NY Overlap killzone</td><td>+10</td></tr>
+<tr><td>Hurst Trending Regime (H>0.55)</td><td>+5</td></tr>
+</table>
+<p style="margin-top:10px;font-size:11px;color:var(--muted)"><strong style="color:var(--red)">Penalties:</strong> Internal-only sweep (-5), No follow-through (-8), Weak FVG (-3), Counter-trend (-3), Off-killzone (-5), Mean-reverting regime (-2 to -8), Equilibrium zone (-3)</p>
+</div>
+
+<!-- Pair Config -->
+<h2 style="color:var(--gold);font-size:16px;margin-bottom:12px">🥇💷 Pair Configuration</h2>
+<div class="grid">
+<div class="card">
+<h3>🥇 XAUUSD (Gold)</h3>
+<p><span class="tag gold">Min Score: 75 (Sniper)</span></p>
+<ul>
+<li>SL: 100 pips | TP: 50/100/200/300</li>
+<li>MSS: Strict | Fast rejection required</li>
+<li>Displacement: ≥1.8x ATR</li>
+<li>Hurst penalty below 0.45</li>
+<li>Note: Gold is mean-reverting on daily (H=0.469), best for intraday M15</li>
+</ul>
+</div>
+<div class="card">
+<h3>💷 GBPJPY</h3>
+<p><span class="tag blue">Min Score: 70 (Sniper)</span></p>
+<ul>
+<li>SL: 80 pips | TP: 40/80/160/240</li>
+<li>MSS: Flexible | Slower rejection OK</li>
+<li>Displacement: ≥1.5x ATR</li>
+<li>Hurst penalty below 0.43</li>
+<li>Cleaner structure, allow multi-candle breaks</li>
+</ul>
+</div>
+</div>
+
+<!-- Killzones -->
+<div class="card full" style="margin-bottom:20px">
+<h3>⏰ Killzone Schedule (UTC)</h3>
+<table class="score-table">
+<tr><th>Session</th><th>Time (UTC)</th><th>Bonus</th></tr>
+<tr><td>🇬🇧 London Open</td><td>07:00 - 08:00</td><td>+8</td></tr>
+<tr><td>🇬🇧 London Body</td><td>08:00 - 10:00</td><td>+5</td></tr>
+<tr><td>🔥 London-NY Overlap</td><td>12:00 - 13:00</td><td>+10</td></tr>
+<tr><td>🇺🇸 New York</td><td>13:00 - 15:00</td><td>+5</td></tr>
+<tr><td>⏰ Off-Killzone</td><td>Other active hours</td><td>-5</td></tr>
+<tr><td>🌙 Closed</td><td>17:00 - 06:00</td><td>NO TRADE</td></tr>
+</table>
+</div>
+
+<!-- Safety -->
+<div class="grid">
+<div class="card">
+<h3>🛡️ Drawdown Protection</h3>
+<ul>
+<li><span class="tag gold">10% DD</span> → Reduce signal frequency</li>
+<li><span class="tag red">15% DD</span> → Auto-disable all signals</li>
+<li>Reset: /ddreset command in bot</li>
+</ul>
+</div>
+<div class="card">
+<h3>⏸ Signal Dedup</h3>
+<ul>
+<li>Cooldown per pair after each signal</li>
+<li>Sniper: 120min | Balanced: 90min | Aggressive: 45min</li>
+<li>Prevents duplicate signals</li>
+</ul>
+</div>
+</div>
+
+<!-- Risk Management -->
+<div class="card full" style="margin-bottom:20px">
+<h3>📋 Risk Management Rules</h3>
+<div class="grid" style="margin-bottom:0">
+<div>
+<p><strong>Before Entry:</strong></p>
+<ul>
+<li>Max 1-2% risk per trade</li>
+<li>Verify all checklist items</li>
+<li>Confirm killzone is active</li>
+<li>Check Hurst regime (prefer trending)</li>
+</ul>
+</div>
+<div>
+<p><strong>After Entry:</strong></p>
+<ul>
+<li>Set SL immediately — never move it wider</li>
+<li>Partial close 50% at TP1</li>
+<li>Move SL → Break Even after TP1</li>
+<li>Trail stop to TP2/TP3</li>
+</ul>
+</div>
+</div>
+</div>
+
+<!-- Bot Commands -->
+<div class="card full" style="margin-bottom:20px">
+<h3>🤖 Bot Commands</h3>
+<table class="score-table">
+<tr><th>Command</th><th>Action</th></tr>
+<tr><td>/start</td><td>Interactive menu with buttons</td></tr>
+<tr><td>/sniper</td><td>Scan all pairs now</td></tr>
+<tr><td>/mode sniper|balanced|aggressive</td><td>Change trading mode</td></tr>
+<tr><td>/status</td><td>Bot status + session + cooldowns</td></tr>
+<tr><td>/ddreset</td><td>Reset drawdown guard</td></tr>
+</table>
+</div>
+
+<div class="footer">
+⚠️ For educational purposes only. Not financial advice. Past performance ≠ future results.<br>
+FXZAR Sniper Engine v5.5 · ICT Smart Money Concepts
+</div>
+</div>
+</body>
+</html>
